@@ -14,11 +14,6 @@ buffer_size = 128
 prefix = ""
 wisp_v2 = true
 extensions = ["motd"]
-auth_extension = "password"
-password_extension_users = { nero = "CHANGE_THIS_PASSWORD" }
-password_extension_required = true
-certificate_extension_keys = []
-certificate_extension_required = true
 motd_extension = "NERO Wisp experimental"
 
 [stream]
