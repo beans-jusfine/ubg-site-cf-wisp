@@ -59,7 +59,7 @@ async fn ws_handler(ws: WebSocket, env: Env) -> Result<()> {
         match Regex::try_from(value.to_string()) {
             Ok(regex) => Some(regex),
             Err(_) => {
-                console_warn!("allowed_host_regex is invalid; rejecting connections is safer");
+                console_warn!("allowed_host_regex is invalid; all outbound streams will be blocked");
                 None
             }
         }
@@ -75,11 +75,10 @@ async fn ws_handler(ws: WebSocket, env: Env) -> Result<()> {
             continue;
         }
 
-        if let Some(ref regex) = allowed_host_regex {
-            if !regex.is_match(&packet.host) {
-                stream.close(CloseReason::ServerStreamBlockedAddress).await.map_err(to_worker)?;
-                continue;
-            }
+        // Fail closed: no configured allowlist means no outbound destinations.
+        if !allowed_host_regex.as_ref().is_some_and(|regex| regex.is_match(&packet.host)) {
+            stream.close(CloseReason::ServerStreamBlockedAddress).await.map_err(to_worker)?;
+            continue;
         }
 
         locked.push(key.clone());
