@@ -20,6 +20,12 @@ tokio-util = { version = "0.7.15", features = ["compat"] }
 wisp-mux = { git = "https://github.com/MercuryWorkshop/epoxy-tls", features = ["wasm"] }
 worker = "0.5.0"
 
+
+# worker-macros 0.5.0 compiles on the host and needs syn's full AST API.
+# Enable the feature for host-side dependency resolution as well.
+[build-dependencies]
+syn = { version = "2", features = ["full"] }
+
 [profile.release]
 opt-level = "s"
 lto = true
