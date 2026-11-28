@@ -1,0 +1,43 @@
+[server]
+bind = ["tcp", "0.0.0.0:8080"]
+transport = "websocket"
+resolve_ipv6 = false
+tcp_nodelay = true
+non_ws_response = "NERO Wisp test endpoint"
+max_message_size = 65536
+log_level = "info"
+runtime = "multithread"
+
+[wisp]
+allow_wsproxy = false
+buffer_size = 128
+prefix = ""
+wisp_v2 = true
+extensions = ["motd"]
+auth_extension = "password"
+password_extension_users = { nero = "CHANGE_THIS_PASSWORD" }
+password_extension_required = true
+certificate_extension_keys = []
+certificate_extension_required = true
+motd_extension = "NERO Wisp experimental"
+
+[stream]
+tcp_nodelay = true
+buffer_size = 131072
+allow_udp = false
+allow_wsproxy_udp = false
+dns_servers = []
+allow_direct_ip = false
+allow_loopback = false
+allow_multicast = false
+allow_global = true
+allow_non_global = false
+# Block every hostname by default; only the explicit test hosts below are allowed.
+block_hosts = [".*"]
+allow_tcp_hosts = [
+  "^(example\\.com|www\\.example\\.com)$",
+  "^(cloudflare\\.com|www\\.cloudflare\\.com)$"
+]
+# Only HTTP and HTTPS destination ports are allowed.
+block_ports = [[1, 79], [81, 442], [444, 65535]]
+allow_ports = [[80, 80], [443, 443]]
