@@ -1,53 +1,40 @@
-# NERO Wisp on Cloudflare Workers (experimental)
+# NERO Wisp hosting experiments
 
-An experimental Wisp-over-WebSocket server based on
-[MercuryWorkshop/wisp-server-workers](https://github.com/MercuryWorkshop/wisp-server-workers).
+This repository keeps two separate experiments. Neither endpoint should replace the current NERO Wisp URL until it passes browser and login testing.
 
-**This is not a production NERO proxy endpoint yet.** Cloudflare Workers have outbound
-connection limits, and this implementation intentionally caps each WebSocket to six
-active TCP streams. It rejects UDP. Some sites and proxy workloads will not work reliably.
-Do not replace the current NERO Wisp URL until this endpoint has passed browser testing.
+## Fly.io (recommended experiment)
 
-## Deploy
+The Fly deployment uses the standalone Rust **Epoxy Server** from [MercuryWorkshop/epoxy-tls](https://github.com/MercuryWorkshop/epoxy-tls), rather than the Cloudflare Workers adapter in this repository. The Dockerfile builds that server and runs it behind Fly's HTTPS/WebSocket proxy.
 
-1. Sign in to the Cloudflare dashboard with the account that owns the zone.
-2. Open **Workers & Pages** and create a Worker from this GitHub repository.
-3. Use the repository root as the project root.
-4. Configure the build:
-   - Build command: use the command in `wrangler.toml` (it installs Rust, adds the WASM target, then builds).
-   - Deploy command: `npx wrangler deploy`
-   - Root directory: `/`
-5. Deploy the Worker. The generated endpoint will be a `workers.dev` URL.
-6. Test it with a Wisp client by connecting to the Worker URL using `wss://` (append a path only if you configure one).
+Files:
+- `Dockerfile` — builds the upstream Rust server.
+- `fly.toml` — Fly app configuration (Miami region, 256 MB shared CPU machine).
+- `epoxy.toml` — Wisp server configuration.
 
-The build environment must allow downloading the Rust toolchain from `sh.rustup.rs`.
-If your Cloudflare build setup overrides the command from `wrangler.toml`, copy the
-full command from that file into the dashboard's Build command field.
+### Safety limits for the first test
 
-## Configuration and safety
+The initial config is deliberately restrictive:
+- Only `example.com` and `cloudflare.com` are allowed.
+- Only destination ports 80 and 443 are allowed.
+- UDP, direct-IP destinations, loopback, and non-global IP destinations are disabled.
+- Do not remove the host/port restrictions or expose this as an unrestricted public proxy.
 
-A valid `allowed_host_regex` Worker variable is **required** for outbound TCP streams.
-If it is missing or invalid, outbound streams are rejected. Configure a narrow hostname
-allowlist in the Cloudflare dashboard before testing. Do not expose an unrestricted
-open proxy.
+The host allowlist is only for confirming that the server builds, starts, upgrades WebSockets, and carries a basic Wisp TCP stream. It is not yet a usable general-purpose NERO proxy. Expand the allowlist only after the first connection test, and add authentication before broadening it.
 
-Example regex for a deliberately limited test:
+### Deploy with Fly.io
 
-```text
-^(example\\.com|api\\.example\\.com)$
-```
+1. Create/sign in to a Fly.io account. Fly's Free plan currently includes $5/month of usage, but requires a credit card.
+2. Install `flyctl` and sign in: `fly auth login`.
+3. Clone this repository and run `fly launch --no-deploy` from the repository root. If the configured app name is unavailable, choose another unique name and update `app` in `fly.toml`.
+4. Review the app and billing estimate, then run `fly deploy`.
+5. Check `fly status` and `fly logs`. The Wisp endpoint will be `wss://APP-NAME.fly.dev/`.
 
-## Current constraints
+Do not change the NERO DEV or production Wisp URL yet. Test the Fly endpoint independently first.
 
-- TCP only; UDP is rejected.
-- Up to six active streams per WebSocket in this prototype.
-- A second stream to the same host and port on one WebSocket is rejected.
-- Cloudflare applies its own outbound socket and runtime limits as well.
-- No authentication layer is included yet. Keep the Worker private or add access controls before public use.
-- No Durable Object is used; adding one does not remove platform outbound socket limits.
+## Cloudflare Workers (earlier experiment)
 
-## Next steps
+The `src/` Rust Worker implementation and `wrangler.toml` remain as the separate Cloudflare experiment. It is TCP-only, rejects UDP, and has Cloudflare platform connection limits. Configure a narrow `allowed_host_regex` Worker variable before testing; if it is missing or invalid, outbound connections are blocked.
 
-Build and test the Worker first, then validate WebSocket upgrade, Wisp handshake, a small
-number of TCP connections, disconnect cleanup, and sustained sessions. Only after those
-tests should NERO DEV be configured to use it.
+## Status
+
+Experimental only. The Fly configuration has not been deployed or tested yet.
