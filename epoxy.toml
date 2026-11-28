@@ -27,12 +27,9 @@ allow_loopback = false
 allow_multicast = false
 allow_global = true
 allow_non_global = false
-# Block every hostname by default; only the explicit test hosts below are allowed.
-block_hosts = [".*"]
-allow_tcp_hosts = [
-  "^(example\\.com|www\\.example\\.com)$",
-  "^(cloudflare\\.com|www\\.cloudflare\\.com)$"
-]
+# Allow any public hostname, while keeping private/local destinations blocked.
+block_hosts = []
+allow_tcp_hosts = [".*"]
 # Only HTTP and HTTPS destination ports are allowed.
 block_ports = [[1, 79], [81, 442], [444, 65535]]
 allow_ports = [[80, 80], [443, 443]]
