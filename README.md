@@ -27,7 +27,7 @@ The TCP blocklist is enforced for normal destination connections. The server is 
 2. Install `flyctl` and sign in: `fly auth login`.
 3. Clone this repository and run `fly launch --no-deploy` from the repository root. If the configured app name is unavailable, choose another unique name and update `app` in `fly.toml`.
 4. Review the app and billing estimate, then run `fly deploy`.
-5. Check `fly status` and `fly logs`. With the current `fly.toml` app name, the Wisp endpoint is `wss://nero-wisp-fly-beans-jusfine.fly.dev/wisp/`.
+5. Check `fly status` and `fly logs`. The Wisp endpoint is `wss://ubg-site-cf-wisp.fly.dev/wisp/`.
 
 Do not change the NERO DEV or production Wisp URL yet. Test the Fly endpoint independently first.
 
