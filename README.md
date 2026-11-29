@@ -16,7 +16,7 @@ Files:
 The initial config is deliberately restrictive:
 - Public destination hostnames are allowed, except domains matched by `block_hosts`.
 - UDP, direct-IP destinations, loopback, and non-global IP destinations are disabled.
-- IPv6 destination resolution is enabled so IPv6-capable sites can use Fly Machines' direct IPv6 egress.
+- IPv6 destination resolution is disabled so Epoxy uses IPv4 upstream connections; this avoids a known class of IPv6 egress/routing failures on Fly Machines.
 - This endpoint has no authentication; do not advertise it as a public shared proxy.
 
 The TCP blocklist is enforced for normal destination connections. The server is still experimental and has no authentication; add Wisp authentication before exposing it beyond NERO's intended use.
@@ -37,4 +37,4 @@ The `src/` Rust Worker implementation and `wrangler.toml` remain as the separate
 
 ## Status
 
-Experimental only. The Fly configuration has not been deployed or tested yet.
+The server is configured for IPv4 upstream connections and the Epoxy source revision is pinned for reproducible builds. This repository change does not deploy the Fly Machine; deploy it with `fly deploy`, then test HTTPS destinations through the Wisp tunnel before adding it to NERO DEV.
