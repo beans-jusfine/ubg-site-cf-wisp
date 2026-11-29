@@ -1,0 +1,38 @@
+name: Fly Wisp image check
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "Dockerfile"
+      - "epoxy.toml"
+      - ".github/workflows/fly-image-check.yml"
+  pull_request:
+    paths:
+      - "Dockerfile"
+      - "epoxy.toml"
+      - ".github/workflows/fly-image-check.yml"
+  workflow_dispatch:
+
+jobs:
+  build-and-smoke-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Build Epoxy Wisp image
+        run: docker build --pull -t nero-fly-wisp-check .
+      - name: Start server and check HTTP listener
+        shell: bash
+        run: |
+          docker run -d --rm --name nero-fly-wisp-check -p 8080:8080 nero-fly-wisp-check
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:8080/; then
+              echo
+              echo "Epoxy server started and accepted HTTP requests."
+              exit 0
+            fi
+            sleep 2
+          done
+          docker logs nero-fly-wisp-check
+          exit 1
