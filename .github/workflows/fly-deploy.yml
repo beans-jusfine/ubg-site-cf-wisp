@@ -2,16 +2,9 @@ name: Deploy NERO Wisp to Fly.io
 
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - "Dockerfile"
-      - "fly.toml"
-      - "epoxy.toml"
-      - ".github/workflows/fly-deploy.yml"
 
 concurrency:
-  group: fly-wisp-production
+  group: fly-wisp-deploy
   cancel-in-progress: false
 
 jobs:
