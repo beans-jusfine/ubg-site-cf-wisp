@@ -14,12 +14,12 @@ Files:
 ### Safety limits for the first test
 
 The initial config is deliberately restrictive:
-- Only `example.com` and `cloudflare.com` are allowed.
-- Only destination ports 80 and 443 are allowed.
+- Public destination hostnames are allowed, except domains matched by `block_hosts`.
 - UDP, direct-IP destinations, loopback, and non-global IP destinations are disabled.
-- Do not remove the host/port restrictions or expose this as an unrestricted public proxy.
+- IPv6 destination resolution is enabled so IPv6-capable sites can use Fly Machines' direct IPv6 egress.
+- This endpoint has no authentication; do not advertise it as a public shared proxy.
 
-The host allowlist is only for confirming that the server builds, starts, upgrades WebSockets, and carries a basic Wisp TCP stream. It is not yet a usable general-purpose NERO proxy. Expand the allowlist only after the first connection test, and add authentication before broadening it.
+The TCP blocklist is enforced for normal destination connections. The server is still experimental and has no authentication; add Wisp authentication before exposing it beyond NERO's intended use.
 
 ### Deploy with Fly.io
 
