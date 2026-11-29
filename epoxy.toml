@@ -1,7 +1,7 @@
 [server]
 bind = ["tcp", "0.0.0.0:8080"]
 transport = "websocket"
-resolve_ipv6 = true # Allow IPv6 destinations to use Fly Machines' direct IPv6 egress
+resolve_ipv6 = false # Prefer IPv4 upstreams; avoid broken IPv6 egress paths on some Fly Machines
 tcp_nodelay = true
 non_ws_response = "NERO Wisp test endpoint"
 max_message_size = 65536
