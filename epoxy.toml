@@ -27,9 +27,10 @@ allow_loopback = false
 allow_multicast = false
 allow_global = true
 allow_non_global = false
-# Allow any public hostname, while keeping private/local destinations blocked.
-block_hosts = []
+# Block common gambling and adult-content domain labels.
+block_hosts = ["(?i)(^|[.-])(casino|gambling|betting|sportsbook|poker|slots|bet365|draftkings|fanduel|stake|porn|xxx|adult|hentai|xvideos|xhamster|xnxx|redtube|pornhub|onlyfans|brazzers|escort|webcam-sex)([.-]|$)"]
+# Permit public hostnames generally; block_hosts above takes precedence.
 allow_tcp_hosts = [".*"]
-# Only HTTP and HTTPS destination ports are allowed.
-block_ports = [[1, 79], [81, 442], [444, 65535]]
-allow_ports = [[80, 80], [443, 443]]
+# No TCP port restrictions: allow all destination ports.
+block_ports = []
+allow_ports = []
