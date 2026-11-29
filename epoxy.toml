@@ -1,7 +1,7 @@
 [server]
 bind = ["tcp", "0.0.0.0:8080"]
 transport = "websocket"
-resolve_ipv6 = false
+resolve_ipv6 = true # Allow IPv6 destinations to use Fly Machines' direct IPv6 egress
 tcp_nodelay = true
 non_ws_response = "NERO Wisp test endpoint"
 max_message_size = 65536
@@ -30,7 +30,7 @@ allow_non_global = false
 # Block common gambling and adult-content domain labels.
 block_hosts = ["(?i)(^|[.-])(casino|gambling|betting|sportsbook|poker|slots|bet365|draftkings|fanduel|stake|porn|xxx|adult|hentai|xvideos|xhamster|xnxx|redtube|pornhub|onlyfans|brazzers|escort|webcam-sex)([.-]|$)"]
 # Permit public hostnames generally; block_hosts above takes precedence.
-allow_tcp_hosts = [".*"]
+allow_tcp_hosts = []
 # No TCP port restrictions: allow all destination ports.
 block_ports = []
 allow_ports = []
