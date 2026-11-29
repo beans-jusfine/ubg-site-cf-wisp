@@ -11,7 +11,7 @@ runtime = "multithread"
 [wisp]
 allow_wsproxy = false
 buffer_size = 128
-prefix = ""
+prefix = "wisp"
 wisp_v2 = true
 extensions = ["motd"]
 motd_extension = "NERO Wisp experimental"
