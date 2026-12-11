@@ -8,4 +8,4 @@ command = "curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- 
 [vars]
 # Required: only destinations matching this Rust regex are allowed.
 # Configure a narrow hostname allowlist in the Cloudflare dashboard.
-# allowed_host_regex = "^(example\\.com|api\\.example\\.com)$"
+allowed_host_regex = ".*"
