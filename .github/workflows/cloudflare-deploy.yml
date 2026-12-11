@@ -2,6 +2,14 @@ name: Deploy NERO Wisp to Cloudflare Workers
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "src/**"
+      - "Cargo.toml"
+      - "Cargo.lock"
+      - "wrangler.toml"
+      - ".github/workflows/cloudflare-deploy.yml"
 
 permissions:
   contents: read
