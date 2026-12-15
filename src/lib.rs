@@ -52,8 +52,10 @@ async fn ws_handler(ws: WebSocket, env: Env) -> Result<()> {
         console_warn!("Wisp mux ended: {:?}", fut.await);
     });
 
-    // This implementation intentionally keeps a conservative per-WebSocket
-    // cap. Cloudflare also enforces platform-level outbound connection limits.
+    // Allow concurrent streams to the same destination: sites such as Discord
+    // open several connections to the same gateway and asset hosts. Keep a
+    // bounded per-WebSocket limit to avoid unbounded outbound connections.
+    const MAX_ACTIVE_STREAMS: usize = 32;
     let active = Arc::new(Mutex::new(Vec::<(String, u16)>::new()));
     let allowed_host_regex = env.var("allowed_host_regex").ok().and_then(|value| {
         match Regex::try_from(value.to_string()) {
@@ -70,7 +72,7 @@ async fn ws_handler(ws: WebSocket, env: Env) -> Result<()> {
         let key = (packet.host.clone(), packet.port);
         let mut locked = active.lock().await;
 
-        if locked.contains(&key) || locked.len() >= 6 {
+        if locked.len() >= MAX_ACTIVE_STREAMS {
             stream.close(CloseReason::ServerStreamThrottled).await.map_err(to_worker)?;
             continue;
         }
@@ -89,7 +91,10 @@ async fn ws_handler(ws: WebSocket, env: Env) -> Result<()> {
             if let Err(err) = result {
                 console_warn!("Wisp TCP stream failed: {:?}", err);
             }
-            active.lock().await.retain(|item| *item != key);
+            let mut active = active.lock().await;
+            if let Some(index) = active.iter().position(|item| *item == key) {
+                active.swap_remove(index);
+            }
         });
     }
 
